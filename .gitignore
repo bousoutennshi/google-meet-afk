@@ -1,0 +1,34 @@
+# 依存関係
+node_modules/
+
+# ビルド出力
+dist/
+
+# テストカバレッジ
+coverage/
+
+# ログファイル
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# OS固有
+.DS_Store
+Thumbs.db
+
+# エディタ
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# 環境変数
+.env
+.env.local
+.env.*.local
+
+# 一時ファイル
+*.tmp
+.cache/

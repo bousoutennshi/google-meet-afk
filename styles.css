@@ -1,0 +1,139 @@
+/* AFK Button Styles - Floating Button */
+.afk-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #8B4513 0%, #5D2906 100%);
+  border: 2px solid rgba(255, 255, 255, 0.2);
+  cursor: pointer;
+  transition: all 0.3s ease;
+  position: relative;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4), 0 0 20px rgba(139, 69, 19, 0.3);
+}
+
+.afk-button:hover {
+  transform: scale(1.1);
+  box-shadow: 0 6px 25px rgba(0, 0, 0, 0.5), 0 0 30px rgba(139, 69, 19, 0.5);
+}
+
+.afk-button.active {
+  background: linear-gradient(135deg, #ea4335 0%, #c62828 100%);
+  box-shadow: 0 4px 15px rgba(234, 67, 53, 0.5), 0 0 25px rgba(234, 67, 53, 0.4);
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+
+  0%,
+  100% {
+    box-shadow: 0 4px 15px rgba(234, 67, 53, 0.5), 0 0 25px rgba(234, 67, 53, 0.4);
+  }
+
+  50% {
+    box-shadow: 0 4px 25px rgba(234, 67, 53, 0.7), 0 0 40px rgba(234, 67, 53, 0.6);
+  }
+}
+
+.afk-button.active:hover {
+  background: linear-gradient(135deg, #f44336 0%, #d32f2f 100%);
+}
+
+.afk-button svg {
+  width: 28px;
+  height: 28px;
+}
+
+/* AFK Overlay Styles */
+.afk-overlay {
+  position: absolute !important;
+  top: 0 !important;
+  left: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  background: linear-gradient(135deg, rgba(0, 0, 0, 0.85) 0%, rgba(30, 30, 30, 0.9) 100%) !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  z-index: 99999 !important;
+  pointer-events: none;
+  animation: fadeIn 0.3s ease-out;
+  border-radius: 8px;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+.afk-overlay-icon {
+  width: 80px;
+  height: 80px;
+  margin-bottom: 16px;
+  animation: float 3s ease-in-out infinite;
+}
+
+@keyframes float {
+
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+.afk-overlay-text {
+  color: white;
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: 4px;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+  font-family: 'Google Sans', Roboto, Arial, sans-serif;
+}
+
+.afk-overlay-subtext {
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 14px;
+  margin-top: 8px;
+  font-family: 'Google Sans', Roboto, Arial, sans-serif;
+}
+
+/* Tooltip */
+.afk-button::after {
+  content: 'AFK (離席中)';
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  background-color: rgba(32, 33, 36, 0.9);
+  color: white;
+  padding: 8px 12px;
+  border-radius: 4px;
+  font-size: 12px;
+  white-space: nowrap;
+  opacity: 0;
+  visibility: hidden;
+  transition: all 0.2s ease;
+  margin-bottom: 8px;
+  font-family: 'Google Sans', Roboto, Arial, sans-serif;
+}
+
+.afk-button:hover::after {
+  opacity: 1;
+  visibility: visible;
+}
+
+.afk-button.active::after {
+  content: 'AFK解除';
+}

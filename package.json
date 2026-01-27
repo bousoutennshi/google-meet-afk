@@ -1,0 +1,27 @@
+{
+    "name": "google-meet-afk",
+    "version": "1.0.0",
+    "description": "Google Meet AFK Extension",
+    "type": "module",
+    "scripts": {
+        "build": "vite build && npm run copy-assets",
+        "copy-assets": "cp manifest.json dist/ && cp styles.css dist/ && cp popup.html dist/ && cp -r Images dist/",
+        "dev": "vite build --watch",
+        "clean": "rm -rf dist",
+        "test": "vitest run",
+        "test:watch": "vitest",
+        "test:coverage": "vitest run --coverage",
+        "test:ui": "vitest --ui"
+    },
+    "devDependencies": {
+        "@testing-library/dom": "^10.4.0",
+        "@types/chrome": "^0.0.268",
+        "@types/node": "^20.11.0",
+        "@vitest/coverage-v8": "^1.2.0",
+        "@vitest/ui": "^1.2.0",
+        "happy-dom": "^13.3.0",
+        "typescript": "^5.3.3",
+        "vite": "^5.0.0",
+        "vitest": "^1.2.0"
+    }
+}
