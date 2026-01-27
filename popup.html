@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Google Meet AFK</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Google Sans', 'Segoe UI', Roboto, sans-serif;
+      min-width: 280px;
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+      color: white;
+      padding: 20px;
+    }
+
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .logo {
+      width: 40px;
+      height: 40px;
+    }
+
+    .title {
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    .subtitle {
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.6);
+    }
+
+    .info-card {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+
+    .info-title {
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 8px;
+      color: #8B4513;
+    }
+
+    .info-list {
+      list-style: none;
+      font-size: 13px;
+      line-height: 1.8;
+    }
+
+    .info-list li::before {
+      content: "☕";
+      margin-right: 8px;
+    }
+
+    .footer {
+      text-align: center;
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.4);
+      margin-top: 16px;
+    }
+
+    .status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      background: rgba(139, 69, 19, 0.3);
+      border-radius: 8px;
+      font-size: 13px;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #4caf50;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <svg class="logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+      <defs>
+        <linearGradient id="coffeeGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" style="stop-color:#8B4513;stop-opacity:1" />
+          <stop offset="100%" style="stop-color:#5D2906;stop-opacity:1" />
+        </linearGradient>
+      </defs>
+      <path d="M20 35 L25 80 C25 85 30 90 50 90 C70 90 75 85 75 80 L80 35 Z" 
+            fill="url(#coffeeGradient)" stroke="#3D1906" stroke-width="2"/>
+      <path d="M75 40 Q95 40 95 55 Q95 70 75 70" 
+            fill="none" stroke="#5D2906" stroke-width="6" stroke-linecap="round"/>
+      <ellipse cx="50" cy="38" rx="28" ry="8" fill="#D2691E"/>
+      <path d="M35 25 Q38 18 35 10" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity="0.7"/>
+      <path d="M50 22 Q53 15 50 7" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity="0.7"/>
+      <path d="M65 25 Q68 18 65 10" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity="0.7"/>
+    </svg>
+    <div>
+      <div class="title">Google Meet AFK</div>
+      <div class="subtitle">離席中表示拡張機能</div>
+    </div>
+  </div>
+
+  <div class="status">
+    <div class="status-dot"></div>
+    <span>拡張機能は有効です</span>
+  </div>
+
+  <div class="info-card">
+    <div class="info-title">使い方</div>
+    <ul class="info-list">
+      <li>Google Meetを開く</li>
+      <li>コントロールバーのカフェアイコンをクリック</li>
+      <li>マイクがミュートになりAFK表示</li>
+      <li>再度クリックで解除</li>
+    </ul>
+  </div>
+
+  <div class="footer">
+    v1.0.0 | Made with ☕
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

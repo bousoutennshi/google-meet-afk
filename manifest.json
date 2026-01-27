@@ -1,0 +1,36 @@
+{
+  "manifest_version": 3,
+  "name": "Google Meet AFK",
+  "version": "1.0.0",
+  "description": "Google Meetで離席中（AFK）を表示するChrome拡張機能",
+  "icons": {
+    "16": "Images/cafe_icon.svg",
+    "48": "Images/cafe_icon.svg",
+    "128": "Images/cafe_icon.svg"
+  },
+  "permissions": [
+    "activeTab",
+    "scripting"
+  ],
+  "host_permissions": [
+    "https://meet.google.com/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "https://meet.google.com/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "css": [
+        "styles.css"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Google Meet AFK"
+  }
+}
