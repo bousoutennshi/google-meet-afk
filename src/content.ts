@@ -7,12 +7,14 @@
 interface AFKState {
     isAfk: boolean;
     originalMicState: boolean | null;
+    pinnedMessageElement: HTMLElement | null;
 }
 
 // グローバル状態
 const state: AFKState = {
     isAfk: false,
-    originalMicState: null
+    originalMicState: null,
+    pinnedMessageElement: null
 };
 
 let afkButton: HTMLButtonElement | null = null;
@@ -216,6 +218,150 @@ async function sendChatMessage(message: string): Promise<boolean> {
 }
 
 /**
+ * Find sent message by text content
+ */
+async function findSentMessage(messageText: string): Promise<HTMLElement | null> {
+    // チャット履歴から最新のメッセージを検索
+    await new Promise(resolve => setTimeout(resolve, 800));
+
+    // 実際のGoogle MeetのHTMLに基づいたセレクター
+    const chatMessages = document.querySelectorAll<HTMLElement>('.RLrADb[data-message-id]');
+
+    console.log('AFK Extension: Found ' + chatMessages.length + ' messages in chat');
+
+    // 最新のメッセージから検索（逆順）
+    for (let i = chatMessages.length - 1; i >= 0; i--) {
+        const messageElement = chatMessages[i];
+
+        // メッセージテキストを正しいセレクターで取得
+        const textContainer = messageElement.querySelector('div[jsname="dTKtvb"]');
+        const textContent = textContainer?.textContent || messageElement.textContent || '';
+
+        console.log('AFK Extension: Checking message ' + i + ': ' + textContent.trim());
+
+        if (textContent.includes(messageText)) {
+            console.log('AFK Extension: Found sent message');
+            return messageElement;
+        }
+    }
+
+    console.warn('AFK Extension: Sent message not found');
+    return null;
+}
+
+/**
+ * Pin message to top of chat
+ */
+async function pinMessage(messageElement: HTMLElement): Promise<boolean> {
+    try {
+        console.log('AFK Extension: Starting pin message process');
+
+        // メッセージ要素にホバーして、ピン留めボタンを表示させる
+        const mouseEnterEvent = new MouseEvent('mouseenter', { bubbles: true });
+        messageElement.dispatchEvent(mouseEnterEvent);
+
+        await new Promise(resolve => setTimeout(resolve, 500));
+
+        // 実際のHTMLに基づいたピン留めボタンセレクター
+        const pinButtonSelectors = [
+            'button[aria-label="メッセージを固定"][jsname="iJEnyb"]',
+            'button[aria-label="メッセージを固定"]',
+            'button[jsname="iJEnyb"]'
+        ];
+
+        let pinButton: HTMLElement | null = null;
+
+        for (const selector of pinButtonSelectors) {
+            const buttons = messageElement.querySelectorAll<HTMLElement>(selector);
+            if (buttons.length > 0) {
+                pinButton = buttons[0];
+                console.log('AFK Extension: Found pin button with selector: ' + selector);
+                break;
+            }
+        }
+
+        if (!pinButton) {
+            console.warn('AFK Extension: Pin button not found in message');
+            // デバッグ用: メッセージ要素内のボタンをすべてログ出力
+            const allButtons = messageElement.querySelectorAll('button');
+            console.log('AFK Extension: Found ' + allButtons.length + ' buttons in message:');
+            allButtons.forEach((btn, index) => {
+                console.log('  Button ' + index + ': aria-label="' + btn.getAttribute('aria-label') + '", jsname="' + btn.getAttribute('jsname') + '"');
+            });
+            return false;
+        }
+
+        console.log('AFK Extension: Clicking pin button');
+        pinButton.click();
+
+        await new Promise(resolve => setTimeout(resolve, 300));
+
+        console.log('AFK Extension: Message pinned successfully');
+        return true;
+    } catch (e) {
+        console.error('AFK Extension: Failed to pin message', e);
+        return false;
+    }
+}
+
+/**
+ * Unpin message from top of chat
+ */
+async function unpinMessage(messageElement: HTMLElement): Promise<boolean> {
+    try {
+        console.log('AFK Extension: Starting unpin message process');
+
+        // メッセージ要素にホバーして、ピン留め解除ボタンを表示させる
+        const mouseEnterEvent = new MouseEvent('mouseenter', { bubbles: true });
+        messageElement.dispatchEvent(mouseEnterEvent);
+
+        await new Promise(resolve => setTimeout(resolve, 500));
+
+        // ピン留め解除ボタンのセレクター（ピン留め済みの場合は異なるaria-labelになる可能性がある）
+        const unpinButtonSelectors = [
+            'button[aria-label*="固定を解除"][jsname="iJEnyb"]',
+            'button[aria-label*="固定を解除"]',
+            'button[aria-label="メッセージの固定を解除"]',
+            'button[jsname="iJEnyb"]'
+        ];
+
+        let unpinButton: HTMLElement | null = null;
+
+        for (const selector of unpinButtonSelectors) {
+            const buttons = messageElement.querySelectorAll<HTMLElement>(selector);
+            if (buttons.length > 0) {
+                unpinButton = buttons[0];
+                console.log('AFK Extension: Found unpin button with selector: ' + selector);
+                break;
+            }
+        }
+
+        if (!unpinButton) {
+            console.warn('AFK Extension: Unpin button not found in message');
+            // デバッグ用: メッセージ要素内のボタンをすべてログ出力
+            const allButtons = messageElement.querySelectorAll('button');
+            console.log('AFK Extension: Found ' + allButtons.length + ' buttons in message:');
+            allButtons.forEach((btn, index) => {
+                console.log('  Button ' + index + ': aria-label="' + btn.getAttribute('aria-label') + '", jsname="' + btn.getAttribute('jsname') + '"');
+            });
+            return false;
+        }
+
+        console.log('AFK Extension: Clicking unpin button');
+        unpinButton.click();
+
+        await new Promise(resolve => setTimeout(resolve, 300));
+
+        console.log('AFK Extension: Message unpinned successfully');
+        return true;
+    } catch (e) {
+        console.error('AFK Extension: Failed to unpin message', e);
+        return false;
+    }
+}
+
+
+/**
  * Show local indicator
  */
 function showLocalIndicator(message: string): void {
@@ -275,7 +421,23 @@ async function toggleAfk(): Promise<void> {
         const success = await sendChatMessage('☕ AFK - 離席中です');
 
         if (success) {
-            showLocalIndicator('AFK モード ON');
+            // メッセージ送信後、少し待ってメッセージ要素を検索
+            const messageElement = await findSentMessage('☕ AFK - 離席中です');
+
+            if (messageElement) {
+                // メッセージをピン留め
+                const pinned = await pinMessage(messageElement);
+
+                if (pinned) {
+                    // ピン留めに成功したら、要素を保存
+                    state.pinnedMessageElement = messageElement;
+                    showLocalIndicator('AFK モード ON - メッセージをピン留めしました');
+                } else {
+                    showLocalIndicator('AFK モード ON - ピン留めに失敗しました');
+                }
+            } else {
+                showLocalIndicator('AFK モード ON - メッセージが見つかりませんでした');
+            }
         } else {
             showLocalIndicator('AFK モード ON - チャットを開いて「☕ AFK - 離席中です」と送信してください');
         }
@@ -284,14 +446,32 @@ async function toggleAfk(): Promise<void> {
     } else {
         afkButton?.classList.remove('active');
 
+        // ピン留めを解除
+        if (state.pinnedMessageElement) {
+            const unpinned = await unpinMessage(state.pinnedMessageElement);
+
+            if (unpinned) {
+                console.log('AFK Extension: Message unpinned');
+            } else {
+                console.warn('AFK Extension: Failed to unpin message');
+            }
+
+            // 状態をクリア
+            state.pinnedMessageElement = null;
+        }
+
+        // 復帰メッセージを先に送信
+        await sendChatMessage('✅ 戻りました');
+
+        // チャット送信後、少し待ってからマイク状態を復元
+        // これによりチャットパネル操作とマイク操作のタイミング競合を回避
+        await new Promise(resolve => setTimeout(resolve, 300));
+
         // 元のマイク状態に戻す
         if (state.originalMicState !== null) {
             setMicState(state.originalMicState);
             console.log(`AFK Extension: Restored mic state to: ${state.originalMicState ? 'muted' : 'unmuted'}`);
         }
-
-        // 復帰メッセージを送信
-        await sendChatMessage('✅ 戻りました');
 
         // チャットを閉じる
         setTimeout(() => {
@@ -403,6 +583,7 @@ const urlObserver = new MutationObserver(() => {
     if (location.href !== lastUrl) {
         lastUrl = location.href;
         state.isAfk = false;
+        state.pinnedMessageElement = null;
         hideLocalIndicator();
         setTimeout(initUI, 3000);
     }
